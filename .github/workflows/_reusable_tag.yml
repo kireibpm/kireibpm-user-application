@@ -19,7 +19,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          repository: bonitasoft/bonita-user-application
+          repository: kireibpm/kireibpm-user-application
           token: ${{ secrets.BONITA_CI_PAT }}
           ref: ${{ github.ref }}
 
@@ -43,4 +43,4 @@ jobs:
       - name: Create Release
         env:
           GH_TOKEN: ${{ secrets.BONITA_CI_PAT }}
-        run: gh release create ${{ inputs.version }} --generate-notes --repo bonitasoft/bonita-user-application
+        run: gh release create ${{ inputs.version }} --generate-notes --repo kireibpm/kireibpm-user-application

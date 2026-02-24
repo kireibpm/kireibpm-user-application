@@ -29,7 +29,7 @@ done
 
 # Define variables.
 GH_API="https://api.github.com"
-GH_REPO="$GH_API/repos/bonitasoft/bonita-user-application"
+GH_REPO="$GH_API/repos/kireibpm/kireibpm-user-application"
 GH_REPO_RELEASE="$GH_REPO/releases"
 AUTH="Authorization: token $github_api_token"
 WGET_ARGS="--content-disposition --auth-no-challenge --no-cookie"

@@ -8,10 +8,10 @@
     <version>10.1.0</version>
     <packaging>pom</packaging>
 
-    <name>Bonita User Application</name>
+    <name>KireiBPM User Application</name>
     <description>This application allows you to start or work on cases you are involved in.</description>
 
-    <url>https://www.bonitasoft.com</url>
+    <url>https://github.com/kireibpm/kireibpm-user-application</url>
     <licenses>
         <license>
             <name>GPL-v2.0</name>
@@ -20,17 +20,16 @@
     </licenses>
     <developers>
         <developer>
-            <id>bonitasoft</id>
-            <name>Bonitasoft</name>
-            <email>rd.user@bonitasoft.com</email>
-            <organization>Bonitasoft</organization>
-            <organizationUrl>https://www.bonitasoft.com</organizationUrl>
+            <id>kireibpm</id>
+            <name>KireiBPM</name>
+            <organization>KireiBPM</organization>
+            <organizationUrl>https://github.com/kireibpm</organizationUrl>
         </developer>
     </developers>
     <scm>
-        <connection>scm:git:git@github.com:bonitasoft/bonita-user-application.git</connection>
-        <developerConnection>scm:git:git@github.com:bonitasoft/bonita-user-application.git</developerConnection>
-        <url>https://github.com/bonitasoft/bonita-user-application</url>
+        <connection>scm:git:git@github.com:kireibpm/kireibpm-user-application.git</connection>
+        <developerConnection>scm:git:git@github.com:kireibpm/kireibpm-user-application.git</developerConnection>
+        <url>https://github.com/kireibpm/kireibpm-user-application</url>
     </scm>
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -53,31 +52,31 @@
 
     <dependencies>
         <dependency>
-            <groupId>org.bonitasoft.web.page</groupId>
+            <groupId>org.kireibpm.web.page</groupId>
             <artifactId>page-user-case-list</artifactId>
             <version>${project.version}</version>
             <type>zip</type>
         </dependency>
         <dependency>
-            <groupId>org.bonitasoft.web.page</groupId>
+            <groupId>org.kireibpm.web.page</groupId>
             <artifactId>page-user-case-details</artifactId>
             <version>${project.version}</version>
             <type>zip</type>
         </dependency>
         <dependency>
-            <groupId>org.bonitasoft.web.page</groupId>
+            <groupId>org.kireibpm.web.page</groupId>
             <artifactId>page-user-task-list</artifactId>
             <version>${project.version}</version>
             <type>zip</type>
         </dependency>
         <dependency>
-            <groupId>org.bonitasoft.web.page</groupId>
+            <groupId>org.kireibpm.web.page</groupId>
             <artifactId>page-user-process-list</artifactId>
             <version>${project.version}</version>
             <type>zip</type>
         </dependency>
         <dependency>
-            <groupId>org.bonitasoft.web.page</groupId>
+            <groupId>org.kireibpm.web.page</groupId>
             <artifactId>layout-bonita</artifactId>
             <!-- already provided by the distrib -->
             <version>${project.version}</version>
@@ -157,21 +156,21 @@
                         <configuration>
                             <artifactItems>
                                 <artifactItem>
-                                    <groupId>org.bonitasoft.web.page</groupId>
+                                    <groupId>org.kireibpm.web.page</groupId>
                                     <artifactId>page-user-case-list</artifactId>
                                     <version>${project.version}</version>
                                     <classifier>sources</classifier>
                                     <type>zip</type>
                                 </artifactItem>
                                 <artifactItem>
-                                    <groupId>org.bonitasoft.web.page</groupId>
+                                    <groupId>org.kireibpm.web.page</groupId>
                                     <artifactId>page-user-case-details</artifactId>
                                     <version>${project.version}</version>
                                     <classifier>sources</classifier>
                                     <type>zip</type>
                                 </artifactItem>
                                 <artifactItem>
-                                    <groupId>org.bonitasoft.web.page</groupId>
+                                    <groupId>org.kireibpm.web.page</groupId>
                                     <artifactId>layout-bonita</artifactId>
                                     <version>${project.version}</version>
                                     <classifier>sources</classifier>
@@ -192,7 +191,7 @@
                         <configuration>
                             <artifactItems>
                                 <artifactItem>
-                                    <groupId>org.bonitasoft.web.page</groupId>
+                                    <groupId>org.kireibpm.web.page</groupId>
                                     <artifactId>layout-bonita</artifactId>
                                     <version>${project.version}</version>
                                     <type>zip</type>
@@ -219,7 +218,7 @@
                         <configuration>
                             <artifactItems>
                                 <artifactItem>
-                                    <groupId>org.bonitasoft.web.page</groupId>
+                                    <groupId>org.kireibpm.web.page</groupId>
                                     <artifactId>page-user-case-list</artifactId>
                                     <version>${project.version}</version>
                                     <type>zip</type>
