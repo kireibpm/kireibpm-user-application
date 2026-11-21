@@ -83,6 +83,13 @@
             <scope>provided</scope>
             <type>zip</type>
         </dependency>
+        <dependency>
+            <groupId>org.kireibpm.web.page</groupId>
+            <artifactId>bonita-theme</artifactId>
+            <version>${project.version}</version>
+            <scope>provided</scope>
+            <type>zip</type>
+        </dependency>
     </dependencies>
 
     <build>
@@ -268,6 +275,88 @@
                 <groupId>org.codehaus.gmavenplus</groupId>
                 <artifactId>gmavenplus-plugin</artifactId>
                 <executions>
+                    <execution>
+                        <id>check-user-page-names</id>
+                        <phase>verify</phase>
+                        <configuration>
+                            <scripts>
+                                <script><![CDATA[
+                                def project = properties.project
+                                def artifactIds = [
+                                    'case-details': 'page-user-case-details',
+                                    'task-list': 'page-user-task-list',
+                                    'case-list': 'page-user-case-list',
+                                    'process-list': 'page-user-process-list',
+                                    'layout': 'layout-bonita',
+                                    'theme': 'bonita-theme'
+                                ]
+                                def artifacts = project.artifacts.findAll {
+                                    it.groupId == 'org.kireibpm.web.page' && it.type == 'zip' && artifactIds.values().contains(it.artifactId)
+                                }.collectEntries { [(it.artifactId): it] }
+                                assert artifacts.keySet() == artifactIds.values().toSet() : "Missing user application artifacts: ${artifactIds.values().toSet() - artifacts.keySet()}"
+                                def names = artifactIds.collectEntries { token, artifactId ->
+                                    def artifact = artifacts[artifactId]
+                                    def archive = new java.util.zip.ZipFile(artifact.file)
+                                    try {
+                                        def entry = archive.getEntry('page.properties')
+                                        assert entry != null : "Missing page.properties in ${artifact.file}"
+                                        def pageProperties = new Properties()
+                                        archive.getInputStream(entry).withCloseable { pageProperties.load(it) }
+                                        def name = pageProperties.getProperty('name')
+                                        assert name : "Missing page name in ${artifact.file}"
+                                        [(token): name]
+                                    } finally {
+                                        archive.close()
+                                    }
+                                }
+                                def base = "${project.artifactId}-${project.version}"
+                                def descriptors = [
+                                    [file: new File(project.build.directory, "${base}-application.zip"), entry: 'applications/bonita-user-application.xml', token: 'userAppBonita'],
+                                    [file: new File(project.build.directory, "${base}-descriptor.zip"), entry: 'bonita-user-application.xml', token: 'userAppBonita'],
+                                    [file: new File(project.build.directory, "${base}.bos"), entry: "${base}/applications/bonita-user-application.xml", token: 'userApp']
+                                ]
+                                descriptors.each { descriptor ->
+                                    def archive = new java.util.zip.ZipFile(descriptor.file)
+                                    try {
+                                        def entry = archive.getEntry(descriptor.entry)
+                                        assert entry != null : "Missing application descriptor in ${descriptor.file}"
+                                        def factory = javax.xml.parsers.DocumentBuilderFactory.newInstance()
+                                        factory.setNamespaceAware(true)
+                                        def document = archive.getInputStream(entry).withCloseable { factory.newDocumentBuilder().parse(it) }
+                                        def applications = document.getElementsByTagNameNS('*', 'application')
+                                        assert applications.length == 1 : "Expected one application in ${descriptor.file}"
+                                        def application = applications.item(0)
+                                        assert application.getAttribute('token') == descriptor.token
+                                        assert application.getAttribute('profile') == 'User'
+                                        assert application.getAttribute('homePage') == 'task-list'
+                                        assert application.getAttribute('layout') == names.layout : "Wrong layout in ${descriptor.file}"
+                                        assert application.getAttribute('theme') == names.theme : "Wrong theme in ${descriptor.file}"
+                                        def pages = document.getElementsByTagNameNS('*', 'applicationPage')
+                                        def seen = [] as Set
+                                        for (int index = 0; index < pages.length; index++) {
+                                            def page = pages.item(index)
+                                            def token = page.getAttribute('token')
+                                            assert seen.add(token) : "Duplicate application page token ${token} in ${descriptor.file}"
+                                            assert artifactIds.containsKey(token) && !(token in ['layout', 'theme']) : "No page artifact for ${token}"
+                                            assert page.getAttribute('customPage') == names[token] : "Wrong page name for ${token} in ${descriptor.file}: ${page.getAttribute('customPage')}, expected ${names[token]}"
+                                        }
+                                        assert seen == (artifactIds.keySet() - ['layout', 'theme']) as Set : "Descriptor and page artifact tokens differ in ${descriptor.file}"
+                                        assert seen.contains(application.getAttribute('homePage')) : "Missing homepage in ${descriptor.file}"
+                                        def menus = document.getElementsByTagNameNS('*', 'applicationMenu')
+                                        for (int index = 0; index < menus.length; index++) {
+                                            assert seen.contains(menus.item(index).getAttribute('applicationPage')) : "Invalid menu page in ${descriptor.file}"
+                                        }
+                                    } finally {
+                                        archive.close()
+                                    }
+                                }
+                              ]]></script>
+                            </scripts>
+                        </configuration>
+                        <goals>
+                            <goal>execute</goal>
+                        </goals>
+                    </execution>
                     <execution>
                         <id>bos-extension</id>
                         <phase>package</phase>
